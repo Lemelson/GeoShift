@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GeoShift — Free Open-Source iPhone GPS Spoofer &amp; Core Location Simulator for macOS</title>
+  <meta name="description" content="Free, open-source macOS SwiftUI app for persistent iPhone GPS spoofing and Core Location simulation over USB or Wi-Fi. Supports iOS 17–27, cable-free RemotePairing, 100+ cities, and fail-safe Restore GPS." />
+  <meta name="keywords" content="iphone gps spoofer macos, core location simulator, mock location iphone, free gps spoofer ios, pymobiledevice3 gui, ios 27 location simulation, swiftui macos app" />
+  <meta name="author" content="Artyom Lemelson" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://lemelson.github.io/GeoShift/" />
+  <link rel="icon" type="image/png" href="assets/AppIcon.png" />
+
+  <!-- Open Graph -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="GeoShift" />
+  <meta property="og:title" content="GeoShift — Free Open-Source iPhone GPS Simulator for macOS" />
+  <meta property="og:description" content="Native macOS SwiftUI app for persistent Core Location simulation on a physical iPhone over USB or Wi-Fi, with iOS 27 cable-free pairing and fail-safe Restore GPS." />
+  <meta property="og:url" content="https://lemelson.github.io/GeoShift/" />
+  <meta property="og:image" content="https://lemelson.github.io/GeoShift/og-image.png" />
+  <meta property="og:image:width" content="1280" />
+  <meta property="og:image:height" content="640" />
+  <meta property="og:image:alt" content="GeoShift — Open-source iPhone GPS and Core Location simulator for macOS" />
+
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="GeoShift — Free Open-Source iPhone GPS Simulator for macOS" />
+  <meta name="twitter:description" content="Persistent iPhone Core Location simulation from macOS over USB or Wi-Fi. Open-source, MIT-licensed, zero telemetry." />
+  <meta name="twitter:image" content="https://lemelson.github.io/GeoShift/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "GeoShift",
+    "alternateName": "GeoShift iPhone GPS Simulator",
+    "applicationCategory": "DeveloperApplication",
+    "operatingSystem": "macOS 14 or newer",
+    "softwareVersion": "1.5.2",
+    "license": "https://opensource.org/licenses/MIT",
+    "url": "https://lemelson.github.io/GeoShift/",
+    "downloadUrl": "https://github.com/Lemelson/GeoShift/releases/latest",
+    "codeRepository": "https://github.com/Lemelson/GeoShift",
+    "image": "https://lemelson.github.io/GeoShift/og-image.png",
+    "screenshot": "https://lemelson.github.io/GeoShift/assets/GeoShiftScreenshot.png",
+    "author": {
+      "@type": "Person",
+      "name": "Artyom Lemelson",
+      "url": "https://github.com/Lemelson"
+    },
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "description": "Free, open-source macOS app for persistent iPhone GPS and Core Location simulation over USB or Wi-Fi using Apple's developer location-simulation path."
+  }
+  </script>
+
+  <style>
+    :root {
+      --bg: #070b14;
+      --bg-elevated: #0e1525;
+      --card: rgba(18, 26, 44, 0.78);
+      --card-solid: #111828;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(56, 189, 248, 0.34);
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #2563eb;
+      --accent-hover: #3b82f6;
+      --cyan: #38bdf8;
+      --coral: #f97316;
+      --green: #34d399;
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background:
+        radial-gradient(900px 520px at 50% -10%, rgba(37, 99, 235, 0.24), transparent 62%),
+        radial-gradient(640px 420px at 85% 12%, rgba(56, 189, 248, 0.12), transparent 60%),
+        var(--bg);
+      color: var(--fg);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: rgba(7, 11, 20, 0.78);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1.05rem;
+      color: var(--fg);
+      letter-spacing: -0.02em;
+    }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 8px; }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 0.92rem; }
+    .nav-links a { color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--fg); text-decoration: none; }
+    .nav-cta {
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff !important;
+      font-weight: 600 !important;
+      font-size: 0.88rem;
+      transition: background 0.15s ease;
+    }
+    .nav-cta:hover { background: var(--accent-hover); }
+
+    /* Hero */
+    header.hero {
+      padding: 68px 0 44px;
+      text-align: center;
+    }
+    .app-icon-wrap {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.35), rgba(37, 99, 235, 0.12));
+      box-shadow: 0 20px 50px rgba(37, 99, 235, 0.28);
+      margin-bottom: 22px;
+    }
+    .app-icon-wrap img {
+      display: block;
+      width: 96px;
+      height: 96px;
+      border-radius: 22px;
+    }
+    .pill-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      font-size: 0.82rem;
+      font-weight: 500;
+    }
+    .pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); }
+    h1 {
+      font-size: clamp(2.1rem, 4.5vw, 3.25rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      margin: 0 auto 18px;
+      max-width: 820px;
+      font-weight: 800;
+    }
+    h1 span.grad {
+      background: linear-gradient(120deg, #60a5fa 0%, #38bdf8 60%, #7dd3fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 1.12rem;
+      color: var(--muted);
+      max-width: 680px;
+      margin: 0 auto 30px;
+    }
+    .cta-group {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 13px 24px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 0.98rem;
+      border: 1px solid var(--border);
+      transition: transform 0.14s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn:hover { text-decoration: none; transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(180deg, #2f72ff 0%, #1d4ed8 100%);
+      border-color: rgba(96, 165, 250, 0.55);
+      color: #fff;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover { background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%); }
+    .btn-secondary {
+      background: rgba(30, 41, 59, 0.72);
+      color: var(--fg);
+    }
+    .btn-secondary:hover { border-color: rgba(148, 163, 184, 0.4); background: rgba(30, 41, 59, 0.95); }
+    .hero-note { font-size: 0.84rem; color: #64748b; }
+
+    /* Screenshot Frame */
+    .showcase {
+      margin: 44px auto 0;
+      max-width: 780px;
+      border-radius: 20px;
+      padding: 12px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.18), rgba(15, 23, 42, 0.55));
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      box-shadow: 0 32px 80px rgba(0, 0, 0, 0.6);
+    }
+    .showcase img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Sections */
+    section { padding: 64px 0; border-top: 1px solid var(--border); }
+    .sec-head { margin-bottom: 32px; }
+    .sec-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 8px;
+    }
+    h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.1rem);
+      letter-spacing: -0.025em;
+      margin: 0 0 10px;
+      font-weight: 750;
+    }
+    .sec-sub { color: var(--muted); max-width: 640px; margin: 0; }
+
+    /* Features Grid */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .card h3 {
+      margin: 0 0 8px;
+      font-size: 1.06rem;
+      font-weight: 680;
+      letter-spacing: -0.01em;
+    }
+    .card p { margin: 0; color: var(--muted); font-size: 0.94rem; }
+    .card-badge {
+      display: inline-block;
+      margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.18);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.25);
+    }
+
+    /* Code & Install */
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+    pre {
+      margin: 0;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      overflow-x: auto;
+      line-height: 1.55;
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+      font-size: 0.86rem;
+      color: #e2e8f0;
+    }
+    .code-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin: 0 0 8px;
+    }
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .steps li {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      font-size: 0.92rem;
+      color: #cbd5e1;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: rgba(56, 189, 248, 0.18);
+      color: var(--cyan);
+      font-weight: 700;
+      font-size: 0.8rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    /* Compatibility table & Callout */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 24px;
+      align-items: start;
+    }
+    .table-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td {
+      text-align: left;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    tr:last-child td { border-bottom: none; }
+    th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.65); }
+    td:first-child { font-weight: 600; color: var(--fg); white-space: nowrap; }
+    td:last-child { color: #cbd5e1; }
+
+    .callout {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+    }
+    .callout h3 { margin: 0 0 10px; font-size: 1.05rem; }
+    .callout p { margin: 0 0 12px; color: var(--muted); font-size: 0.92rem; }
+    .callout ul { margin: 0; padding-left: 18px; color: #cbd5e1; font-size: 0.91rem; }
+    .callout li { margin: 6px 0; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0 56px;
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
+
+    @media (max-width: 820px) {
+      .install-grid, .two-col { grid-template-columns: 1fr; }
+      .nav-links a:not(.nav-cta) { display: none; }
+      header.hero { padding-top: 44px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="wrap nav-inner">
+      <a class="brand" href="#top">
+        <img src="assets/AppIcon.png" alt="GeoShift icon" width="32" height="32" />
+        <span>GeoShift</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#install">Quick Install</a>
+        <a href="#compatibility">Compatibility</a>
+        <a href="https://github.com/Lemelson/GeoShift">GitHub</a>
+        <a class="nav-cta" href="https://github.com/Lemelson/GeoShift/releases/latest">Download DMG</a>
+      </div>
+    </div>
+  </nav>
+
+  <main id="top">
+    <header class="hero">
+      <div class="wrap">
+        <div class="app-icon-wrap">
+          <img src="assets/AppIcon.png" alt="GeoShift iPhone GPS Simulator macOS app icon" width="96" height="96" />
+        </div>
+        <div class="pill-row">
+          <span class="pill"><span class="dot"></span> v1.5.2 · MIT Open Source</span>
+          <span class="pill">macOS 14+ · Native SwiftUI</span>
+          <span class="pill">iOS 17–27 · USB &amp; Wi-Fi</span>
+        </div>
+        <h1>Free Open-Source <span class="grad">iPhone GPS Spoofer</span> &amp; Core Location Simulator for macOS</h1>
+        <p class="hero-sub">
+          Simulate persistent Core Location coordinates on a physical iPhone over USB or Wi-Fi using Apple's developer location-simulation path. Zero jailbreak, zero telemetry, fail-safe Restore GPS.
+        </p>
+        <div class="cta-group">
+          <a class="btn btn-primary" href="https://github.com/Lemelson/GeoShift/releases/latest">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Latest DMG
+          </a>
+          <a class="btn btn-secondary" href="https://github.com/Lemelson/GeoShift">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-2.02c-3.2.7-3.87-1.36-3.87-1.36-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.19-3.08-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11.05 11.05 0 0 1 5.78 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.08 0 4.41-2.69 5.39-5.26 5.67.42.36.79 1.07.79 2.15v3.19c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+            View Source on GitHub
+          </a>
+        </div>
+        <div class="hero-note">Built in Swift 6.2 &amp; SwiftUI · Powered by pymobiledevice3 · Free forever, no subscriptions</div>
+
+        <div class="showcase">
+          <img src="assets/GeoShiftScreenshot.png" alt="GeoShift macOS window showing city selector, Apple Maps preview, Simulation cleared status, and collapsed diagnostics" width="1200" height="1288" />
+        </div>
+      </div>
+    </header>
+
+    <section id="features">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Built for iOS Dev &amp; QA</div>
+          <h2>Reliable location simulation on real hardware</h2>
+          <p class="sec-sub">Designed for geofencing tests, localization QA, demos, and authorized location-aware workflows outside the Xcode Simulator.</p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-badge">USB &amp; Wi-Fi</span>
+            <h3>Cable-free iOS 27 RemotePairing</h3>
+            <p>Pair an iPhone over local Wi-Fi using a one-time six-digit code, or connect via trusted USB and legacy Wi-Fi lockdown.</p>
+          </div>
+          <div class="card">
+            <span class="card-badge">Watchdog</span>
+            <h3>Fail-safe Restore GPS</h3>
+            <p>Heartbeat lease, exact-device identity, durable pending-clear queue, and crash recovery make sure your iPhone never stays stuck on a mock location.</p>
+          </div>
+          <div class="card">
+            <span class="card-badge">Background Worker</span>
+            <h3>Persistent across sleep &amp; drops</h3>
+            <p>A lightweight per-user LaunchAgent keeps the developer tunnel alive and reconnects automatically after Mac sleep or network blips.</p>
+          </div>
+          <div class="card">
+            <span class="card-badge">100+ Destinations</span>
+            <h3>Instant city search (EN &amp; RU)</h3>
+            <p>Search 100+ built-in cities by English or Russian name, country, or region, with live Apple Maps confirmation and bilingual UI.</p>
+          </div>
+          <div class="card">
+            <span class="card-badge">Privacy First</span>
+            <h3>Zero cloud, zero telemetry</h3>
+            <p>No accounts, no remote server, no analytics. Pairing keys, runtime state, and rotating logs stay strictly local on your Mac.</p>
+          </div>
+          <div class="card">
+            <span class="card-badge">Auditable</span>
+            <h3>100% open-source MIT code</h3>
+            <p>Inspect the native SwiftUI frontend, Python worker, and automated Swift + Python regression suites directly on GitHub.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Get Started in 2 Minutes</div>
+          <h2>Quick install on macOS</h2>
+          <p class="sec-sub">Install the isolated <code>pymobiledevice3</code> backend with <code>uv</code>, then launch GeoShift from the latest release or build from source.</p>
+        </div>
+
+        <div class="install-grid">
+          <div>
+            <p class="code-label">1. Install the isolated pymobiledevice3 backend</p>
+            <pre><code>brew install uv
+uv tool install --python 3.13 \
+  --with 'pmd-pytcp&gt;=0.0.4,&lt;0.1.0' \
+  'pymobiledevice3==9.31.0'</code></pre>
+
+            <p class="code-label" style="margin-top:18px;">2. Install GeoShift (or download the latest release)</p>
+            <pre><code>git clone https://github.com/Lemelson/GeoShift.git
+cd GeoShift
+./Scripts/install_app.sh</code></pre>
+          </div>
+
+          <ol class="steps">
+            <li><span class="step-num">1</span><span>Enable <strong>Settings → Privacy &amp; Security → Developer Mode</strong> on your iPhone.</span></li>
+            <li><span class="step-num">2</span><span>Open GeoShift → <strong>Settings → Connection</strong> and pair via USB Trust or iOS 27 six-digit Wi-Fi code.</span></li>
+            <li><span class="step-num">3</span><span>Pick any destination from <strong>Choose city</strong> and click <strong>Start</strong>.</span></li>
+            <li><span class="step-num">4</span><span>Click <strong>Restore GPS</strong> whenever done — GeoShift confirms the clear over the developer channel.</span></li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section id="compatibility">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="sec-eyebrow">Requirements &amp; Scope</div>
+          <h2>Compatibility &amp; honest boundaries</h2>
+        </div>
+
+        <div class="two-col">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Requirement</th><th>Supported</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>macOS</td><td>macOS 14 (Sonoma) or newer</td></tr>
+                <tr><td>Physical iPhone</td><td>iOS 17+ with Developer Mode enabled</td></tr>
+                <tr><td>Cable-free Wi-Fi</td><td>iOS 27 RemotePairing (beta-tested)</td></tr>
+                <tr><td>Swift / Build</td><td>Swift 6.2+ (native SwiftUI)</td></tr>
+                <tr><td>Python backend</td><td>Python 3.11–3.13, pymobiledevice3 9.31.0</td></tr>
+                <tr><td>License</td><td>MIT (pymobiledevice3 is separate GPL-3.0 runtime)</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout">
+            <h3>Developer Core Location — not a VPN</h3>
+            <p>GeoShift updates coordinates reported by iOS Core Location via Apple's official developer simulation service. It does <strong>not</strong> jailbreak your device and does <strong>not</strong> change:</p>
+            <ul>
+              <li>Public IP address, DNS, cellular carrier, or network route</li>
+              <li>App Store country, timezone, or device locale</li>
+              <li>Third-party anti-spoofing or IP-vs-GPS checks</li>
+            </ul>
+            <p style="margin-top:14px; margin-bottom:0;">Intended for devices you own or are authorized to test. Read the full <a href="https://github.com/Lemelson/GeoShift/blob/main/docs/ARCHITECTURE.md">architecture</a> and <a href="https://github.com/Lemelson/GeoShift/blob/main/docs/PAIRING.md">pairing guide</a> on GitHub.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap footer-inner">
+      <div>© 2026 Artyom Lemelson · GeoShift is open source under the <a href="https://github.com/Lemelson/GeoShift/blob/main/LICENSE">MIT License</a>.</div>
+      <div class="footer-links">
+        <a href="https://github.com/Lemelson/GeoShift/releases/latest">Releases</a>
+        <a href="https://github.com/Lemelson/GeoShift/blob/main/docs/INSTALLATION.md">Install Guide</a>
+        <a href="https://github.com/Lemelson/GeoShift/blob/main/docs/TROUBLESHOOTING.md">Troubleshooting</a>
+        <a href="https://github.com/Lemelson/GeoShift">GitHub</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>

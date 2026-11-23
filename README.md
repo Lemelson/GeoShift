@@ -9,6 +9,11 @@
 </p>
 
 <p align="center">
+  <a href="https://lemelson.github.io/GeoShift/"><img alt="Website" src="https://img.shields.io/badge/website-lemelson.github.io%2FGeoShift-2563eb?style=for-the-badge"></a>
+  <a href="https://github.com/Lemelson/GeoShift/releases/latest"><img alt="Download Latest Release" src="https://img.shields.io/badge/download-latest%20release-16a34a?style=for-the-badge"></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/Lemelson/GeoShift/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/Lemelson/GeoShift/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Version 1.5.2" src="https://img.shields.io/badge/version-1.5.2-2563eb">
   <img alt="macOS 14+" src="https://img.shields.io/badge/macOS-14%2B-black">
